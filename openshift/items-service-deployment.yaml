@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ff-items-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ff-items-service
+  template:
+    metadata:
+      labels:
+        app: ff-items-service
+    spec:
+      containers:
+        - name: items-service
+          image: your-registry/ff-items-service:latest
+          env:
+            - name: TYPEORM_HOST
+              value: ff-postgres
+            - name: TYPEORM_PORT
+              value: '5432'
+            - name: TYPEORM_USERNAME
+              value: ffuser
+            - name: TYPEORM_PASSWORD
+              value: ffpass
+            - name: TYPEORM_DATABASE
+              value: ffapp
+          ports:
+            - containerPort: 4001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ff-items-service
+spec:
+  selector:
+    app: ff-items-service
+  ports:
+    - port: 4001
+      targetPort: 4001

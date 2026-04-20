@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: ffapp
+      POSTGRES_USER: ffuser
+      POSTGRES_PASSWORD: ffpass
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  items-service:
+    build:
+      context: ./backend/items-service
+    environment:
+      TYPEORM_HOST: postgres
+      TYPEORM_PORT: '5432'
+      TYPEORM_USERNAME: ffuser
+      TYPEORM_PASSWORD: ffpass
+      TYPEORM_DATABASE: ffapp
+    depends_on:
+      - postgres
+
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+    environment:
+      ITEMS_SERVICE_HOST: items-service
+      ITEMS_SERVICE_PORT: '4001'
+    ports:
+      - '3000:3000'
+    depends_on:
+      - items-service
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost/api
+    depends_on:
+      - api-gateway
+
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - '8080:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - api-gateway
+
+volumes:
+  postgres-data:
+    driver: local

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ff-api-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ff-api-gateway
+  template:
+    metadata:
+      labels:
+        app: ff-api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: your-registry/ff-api-gateway:latest
+          env:
+            - name: ITEMS_SERVICE_HOST
+              value: ff-items-service
+            - name: ITEMS_SERVICE_PORT
+              value: '4001'
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ff-api-gateway
+spec:
+  selector:
+    app: ff-api-gateway
+  ports:
+    - port: 3000
+      targetPort: 3000
